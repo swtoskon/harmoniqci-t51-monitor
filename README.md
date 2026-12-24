@@ -6,6 +6,12 @@ PyPI), writes what changed into the Excel file, searches the same places for new
 and opens an issue with a report for the expert review. The process around it (who reviews what
 and when) is in [PROCESS.md](PROCESS.md).
 
+The tools that pass the review are published in the public T5.1 implementation repository (MS5.1),
+[t51-implementation-repository](https://github.com/swtoskon33/t51-implementation-repository),
+where each one is classified as emulator, simulator or implementation and mapped to the ETSI GS QKD
+interfaces of the HarmoniQCI reference architecture (D2.1). The same classification is kept in the
+`Level` and `Interfaces (D2.1)` columns of `Tool map`.
+
 ## Features
 
 1. **Additions.** Candidates that an expert marked `Add` in the sheet `Candidates` become
