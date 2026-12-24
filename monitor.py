@@ -133,7 +133,8 @@ def promote(wb, cfg: dict, run: Run) -> None:
         numbers = [tools.cell(x, 1).value for x in rows]
         values = {"#": str(max([int(n) for n in numbers if str(n).isdigit()] or [0]) + 1),
                   COL_NAME: name, COL_LINK: cand.cell(r, cc["Link"]).value,
-                  "Category / Layer": "To be checked", "What it does": cand.cell(r, cc["Description"]).value,
+                  "Category / Layer": "To be checked", "Level": "To be checked",
+                  "Interfaces (D2.1)": "To be checked", "What it does": cand.cell(r, cc["Description"]).value,
                   COL_LANG: cand.cell(r, cc["Language"]).value, COL_LICENSE: cand.cell(r, cc["License"]).value
                   or "To be checked", "ETSI APIs": "To be checked", COL_DOCKER: "To be checked",
                   COL_STATUS: "To evaluate", "Test priority": "To be checked"}
