@@ -7,7 +7,7 @@ and opens an issue with a report for the expert review. The process around it (w
 and when) is in [PROCESS.md](PROCESS.md).
 
 The tools that pass the review are published in the public T5.1 implementation repository (MS5.1),
-[t51-implementation-repository](https://github.com/swtoskon/t51-implementation-repository),
+[t51-implementation-repository](https://gitlab.com/syndesis-group/t51-implementation-repository),
 where each one is classified as emulator, simulator or implementation and mapped to the ETSI GS QKD
 interfaces of the HarmoniQCI reference architecture (D2.1). The same classification is kept in the
 `Level` and `Interfaces (D2.1)` columns of `Tool map`.
@@ -69,9 +69,9 @@ Close the Excel file before a run: the monitor saves over it.
 `.github/workflows/monitor.yml` runs every Monday and on demand (Actions, "Run workflow"). It
 commits the updated Excel file and report, and opens an issue when something changed or a new
 candidate turned up. It uses the token GitHub gives every workflow, which reads public
-repositories only. For a private repository in the map (such as `swtoskon33/qkd-simulator` while
-it is private), add a repository secret `MONITOR_TOKEN`: a fine-grained token with read access to
-the contents and metadata of that repository. `LIBRARIES_IO_KEY`, `GITLAB_TOKEN` and `ZENODO_TOKEN`
+repositories only. For a private GitHub repository in the map, add a repository secret
+`MONITOR_TOKEN`: a fine-grained token with read access to the contents and metadata of that
+repository; for a private GitLab repository, such as `syndesis-group/qkd-simulator`, use `GITLAB_TOKEN`. `LIBRARIES_IO_KEY`, `GITLAB_TOKEN` and `ZENODO_TOKEN`
 can be added as secrets the same way.
 
 ## Configuration
