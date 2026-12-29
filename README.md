@@ -64,15 +64,21 @@ python -m pytest -q                # tests, against a fake GitHub API
 
 Close the Excel file before a run: the monitor saves over it.
 
-## GitHub Actions
+## GitLab CI
 
-`.github/workflows/monitor.yml` runs every Monday and on demand (Actions, "Run workflow"). It
-commits the updated Excel file and report, and opens an issue when something changed or a new
-candidate turned up. It uses the token GitHub gives every workflow, which reads public
-repositories only. For a private GitHub repository in the map, add a repository secret
-`MONITOR_TOKEN`: a fine-grained token with read access to the contents and metadata of that
-repository; for a private GitLab repository, such as `syndesis-group/qkd-simulator`, use `GITLAB_TOKEN`. `LIBRARIES_IO_KEY`, `GITLAB_TOKEN` and `ZENODO_TOKEN`
-can be added as secrets the same way.
+`.gitlab-ci.yml` runs the tests on every push. The weekly run is a pipeline schedule (Build >
+Pipeline schedules, every Monday, e.g. `17 6 * * 1`), and can also be started by hand (Run
+pipeline). It commits the updated Excel file and report, and opens an issue when something
+changed or a new candidate turned up.
+
+CI/CD variables (Settings > CI/CD > Variables, masked):
+
+| Variable | Needed | What |
+| --- | --- | --- |
+| `MONITOR_TOKEN` | yes | GitLab token with the `api` and `write_repository` scopes and the Maintainer role in this project, used to push the run and open the issue. Use a token of a Syndesis account, so that it does not depend on one person |
+| `GITLAB_TOKEN` | for private GitLab repositories in the map, such as `syndesis-group/qkd-simulator` | `read_api` |
+| `GITHUB_TOKEN` | recommended | GitHub token, public read only, for higher rate limits of the GitHub search |
+| `ZENODO_TOKEN`, `LIBRARIES_IO_KEY` | optional | Libraries.io is searched only when its key is set |
 
 ## Configuration
 

@@ -16,7 +16,7 @@ Excel file in it are the live resource of MS5.1; the WP5 reports cite a dated sn
 
 | When | What | Who |
 | --- | --- | --- |
-| Every Monday (automatic) | the monitor updates the Excel file and opens an issue if anything changed | GitHub Actions |
+| Every Monday (automatic) | the monitor updates the Excel file and opens an issue if anything changed | GitLab CI (pipeline schedule) |
 | Within a week of each issue | assign each flag and candidate to the reviewer of its category, close the issue when done | maintainer |
 | Within two weeks | candidates: `Add` or `Reject` with a reason in `Comment`; flags: check and update `Test status` / `Findings / Notes` | reviewers |
 | Every three months | review of the whole map: re-test the tools of high priority, update the scores, the ETSI APIs and the findings | reviewers, approved by the T5.1 lead |

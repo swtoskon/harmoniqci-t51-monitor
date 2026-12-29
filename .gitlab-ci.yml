@@ -1,0 +1,40 @@
+# T5.1 monitor on GitLab CI. See README.md ("GitLab CI") for the schedule and the variables.
+
+default:
+  image: python:3.12-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git curl > /dev/null
+    - pip install -q -r requirements.txt
+
+# Tests on every push and merge request
+test:
+  script:
+    - python -m pytest -q
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# The weekly run: a pipeline schedule (every Monday) or "Run pipeline" by hand
+monitor:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+  variables:
+    MONITOR_OUTPUT: monitor.env
+  script:
+    - python -m pytest -q
+    - python monitor.py
+    - git config user.name "T5.1 monitor"
+    - git config user.email "monitor@noreply.gitlab.com"
+    - git add data reports
+    - |
+      if ! git diff --cached --quiet; then
+        git commit -m "Monitor run $(date -u +%F) [skip ci]"
+        git push "https://monitor:${MONITOR_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_COMMIT_BRANCH}"
+      fi
+    - |
+      if grep -q "news=true" monitor.env; then
+        curl -sSf -X POST -H "PRIVATE-TOKEN: ${MONITOR_TOKEN}" \
+          --data-urlencode "title=T5.1 monitor: changes on $(date -u +%F)" \
+          --data-urlencode "labels=monitor" \
+          --data-urlencode "description@reports/latest.md" \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues" > /dev/null
+      fi

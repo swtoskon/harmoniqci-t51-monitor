@@ -327,8 +327,9 @@ def main(argv=None, transport=None, today: str | None = None, sleep=None) -> Run
         log_changes(wb, cfg, run)
         wb.save(excel)
     print(f"{len(run.changes)} changes, {len(run.flags)} flags, {len(run.proposed)} new candidates; report in {out}")
-    if os.environ.get("GITHUB_OUTPUT"):                    # for the workflow: open an issue only on news
-        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+    output = os.environ.get("MONITOR_OUTPUT") or os.environ.get("GITHUB_OUTPUT")
+    if output:                                             # for the CI job: open an issue only on news
+        with open(output, "a") as f:
             f.write(f"news={'true' if run.changes or run.proposed else 'false'}\n")
     return run
 
