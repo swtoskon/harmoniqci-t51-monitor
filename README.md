@@ -77,6 +77,7 @@ CI/CD variables (Settings > CI/CD > Variables, masked):
 | --- | --- | --- |
 | `MONITOR_TOKEN` | yes | GitLab token with the `api` and `write_repository` scopes and the Maintainer role in this project, used to push the run and open the issue. Use a token of a Syndesis account, so that it does not depend on one person |
 | `GITLAB_TOKEN` | no | `.gitlab-ci.yml` sets it to `MONITOR_TOKEN`, so that private GitLab repositories in the map, such as `syndesis-group/qkd-simulator`, are read too. Set it only to use another token |
+| `MONITOR_NOTIFY` | no | GitLab users mentioned at the end of each issue, so that GitLab emails it to them. Set in `.gitlab-ci.yml` to `@swtoskon @homerpap1`; a CI/CD variable of the same name overrides it |
 | `GITHUB_TOKEN` | recommended | GitHub token, public read only, for higher rate limits of the GitHub search |
 | `ZENODO_TOKEN`, `LIBRARIES_IO_KEY` | optional | Libraries.io is searched only when its key is set |
 

@@ -20,6 +20,7 @@ monitor:
   variables:
     MONITOR_OUTPUT: monitor.env
     GITLAB_TOKEN: $MONITOR_TOKEN     # also reads private repositories of the map, e.g. qkd-simulator
+    MONITOR_NOTIFY: "@swtoskon @homerpap1"   # GitLab users mentioned in the issue, so they get it by email
   script:
     - python -m pytest -q
     - python monitor.py
@@ -33,9 +34,11 @@ monitor:
       fi
     - |
       if grep -q "news=true" monitor.env; then
+        cp reports/latest.md issue.md
+        if [ -n "${MONITOR_NOTIFY}" ]; then printf '\n\ncc %s\n' "${MONITOR_NOTIFY}" >> issue.md; fi
         curl -sSf -X POST -H "PRIVATE-TOKEN: ${MONITOR_TOKEN}" \
           --data-urlencode "title=T5.1 monitor: changes on $(date -u +%F)" \
           --data-urlencode "labels=monitor" \
-          --data-urlencode "description@reports/latest.md" \
+          --data-urlencode "description@issue.md" \
           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/issues" > /dev/null
       fi
