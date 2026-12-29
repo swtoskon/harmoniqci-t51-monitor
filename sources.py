@@ -64,22 +64,36 @@ def url_key(url) -> str | None:
 
 
 class Http:
-    def __init__(self, base: str, headers: dict | None = None, transport=None, name: str = "") -> None:
+    def __init__(self, base: str, headers: dict | None = None, transport=None, name: str = "",
+                 sleep=time.sleep, retries: int = 0) -> None:
         self.name = name
+        self.sleep, self.retries = sleep, retries
         self.client = httpx.Client(base_url=base, headers={**UA, **(headers or {})}, timeout=30,
                                    transport=transport, follow_redirects=True)
 
     def get(self, path: str, missing=(404, 410, 451), **params):
-        """JSON of a GET, None for a missing resource; SourceError when the source fails."""
-        try:
-            r = self.client.get(path, params=params or None)
-        except httpx.HTTPError as exc:
-            raise SourceError(f"{self.name} not reachable ({type(exc).__name__})") from exc
-        if r.status_code in missing:
-            return None
-        if r.status_code >= 400:
-            raise SourceError(f"{self.name} answered HTTP {r.status_code}")
-        return r.json()
+        """JSON of a GET, None for a missing resource; SourceError when the source fails.
+        With retries, a failed request (no answer, HTTP 400, 429 or 5xx) is tried again after a pause:
+        some sources, e.g. Zenodo, now and then refuse a valid request."""
+        for attempt in range(self.retries + 1):
+            last = attempt == self.retries
+            try:
+                r = self.client.get(path, params=params or None)
+            except httpx.HTTPError as exc:
+                if last:
+                    raise SourceError(f"{self.name} not reachable ({type(exc).__name__})") from exc
+                self.sleep(5 * (attempt + 1))
+                continue
+            if r.status_code in missing:
+                return None
+            if r.status_code in (400, 429) or r.status_code >= 500:
+                if last:
+                    raise SourceError(f"{self.name} answered HTTP {r.status_code}")
+                self.sleep(5 * (attempt + 1))
+                continue
+            if r.status_code >= 400:
+                raise SourceError(f"{self.name} answered HTTP {r.status_code}")
+            return r.json()
 
 
 # ---------------------------------------------------------------------------------------- GitHub
@@ -219,9 +233,9 @@ def _related(meta: dict) -> set[str]:
 class Zenodo:
     name = "Zenodo"
 
-    def __init__(self, token: str | None = None, transport=None) -> None:
+    def __init__(self, token: str | None = None, transport=None, sleep=time.sleep) -> None:
         self.http = Http("https://zenodo.org/api", {"Authorization": f"Bearer {token}"} if token else None,
-                         transport, self.name)
+                         transport, self.name, sleep, retries=2)
 
     @staticmethod
     def key(url) -> str | None:
@@ -326,7 +340,7 @@ class Sources:
         gl = disc.get("gitlab") or {}
         self.gitlabs = [GitLab(h, env.get("GITLAB_TOKEN") if "gitlab.com" in h else None, transport)
                         for h in gl.get("hosts", ["https://gitlab.com"])]
-        self.zenodo = Zenodo(env.get("ZENODO_TOKEN"), transport)
+        self.zenodo = Zenodo(env.get("ZENODO_TOKEN"), transport, sleep)
         self.pypi = PyPI(transport)
         lib = disc.get("librariesio") or {}
         self.librariesio = (LibrariesIO(env["LIBRARIES_IO_KEY"], lib.get("platforms", "PyPI"), transport)

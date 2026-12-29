@@ -19,6 +19,7 @@ monitor:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
   variables:
     MONITOR_OUTPUT: monitor.env
+    GITLAB_TOKEN: $MONITOR_TOKEN     # also reads private repositories of the map, e.g. qkd-simulator
   script:
     - python -m pytest -q
     - python monitor.py

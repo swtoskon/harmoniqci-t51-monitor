@@ -312,3 +312,16 @@ def test_a_source_that_is_down_is_reported_and_the_run_goes_on(work):
     assert ("100", "not checked: Zenodo not reachable (ConnectError)") in result.flags
     assert "## Sources not reached" in (work / "report.md").read_text()
     assert tool(work / "tools.xlsx", "qkd_kme_server")["Last commit"] == "2026-10-01"     # GitHub still read
+
+
+def test_zenodo_retries_a_refused_request():
+    from sources import Zenodo
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(400, json={"message": "bad request"})
+        return httpx.Response(200, json={"hits": {"hits": [{"conceptrecid": "7", "metadata": {"title": "QKD KMS"}}]}})
+    found = Zenodo(None, httpx.MockTransport(handler), sleep=lambda s: None).search('"ETSI GS QKD"', 5)
+    assert len(calls) == 2 and found[0]["key"] == "zenodo:7"
